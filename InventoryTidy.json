@@ -1,0 +1,16 @@
+{
+  "Author": "mjtaylor31666",
+  "Name": "Inventory Tidy",
+  "InternalName": "InventoryTidy",
+  "AssemblyVersion": "1.0.0.0",
+  "Punchline": "Clean up your bags in one click.",
+  "Description": "Organizes all four main inventory pages by item category and identical item, with optional equipment level, quality and stack-size ordering. Uses FFXIV's native inventory sorting; never sells or discards items. Open with /tidyinv.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "RepoUrl": "https://github.com/mjtaylor31666/InventoryTidy",
+  "Tags": ["inventory", "sorting", "quality of life"],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false,
+  "SupportsProfiles": true
+}
