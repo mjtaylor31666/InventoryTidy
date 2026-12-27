@@ -45,7 +45,7 @@ if ($UseSdk) {
 }
 Copy-Item (Join-Path $root 'InventoryTidy.json') (Join-Path $dist 'InventoryTidy.json') -Force
 if (!$UseSdk) {
-    '{"runtimeTarget":{"name":".NETCoreApp,Version=v10.0","signature":""},"compilationOptions":{},"targets":{".NETCoreApp,Version=v10.0":{"InventoryTidy/1.0.0.0":{"runtime":{"InventoryTidy.dll":{}}}}},"libraries":{"InventoryTidy/1.0.0.0":{"type":"project","serviceable":false,"sha512":""}}}' | Set-Content -Encoding utf8 (Join-Path $dist 'InventoryTidy.deps.json')
+    '{"runtimeTarget":{"name":".NETCoreApp,Version=v10.0","signature":""},"compilationOptions":{},"targets":{".NETCoreApp,Version=v10.0":{"InventoryTidy/1.1.0.0":{"runtime":{"InventoryTidy.dll":{}}}}},"libraries":{"InventoryTidy/1.1.0.0":{"type":"project","serviceable":false,"sha512":""}}}' | Set-Content -Encoding utf8 (Join-Path $dist 'InventoryTidy.deps.json')
 }
 $manifest = Get-Content (Join-Path $root 'InventoryTidy.json') -Raw | ConvertFrom-Json -AsHashtable
 $raw = 'https://raw.githubusercontent.com/mjtaylor31666/InventoryTidy/main/latest.zip'
@@ -57,3 +57,4 @@ $manifest.LastUpdate = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 ConvertTo-Json -InputObject @($manifest) -Depth 6 | Set-Content -Encoding utf8 (Join-Path $root 'pluginmaster.json')
 Compress-Archive -LiteralPath (Join-Path $dist 'InventoryTidy.dll'),(Join-Path $dist 'InventoryTidy.json'),(Join-Path $dist 'InventoryTidy.deps.json') -DestinationPath (Join-Path $root 'latest.zip') -Force
 Write-Host 'Created latest.zip and pluginmaster.json.'
+

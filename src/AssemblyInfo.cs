@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.Versioning;
 [assembly: AssemblyTitle("InventoryTidy")]
-[assembly: AssemblyDescription("One-click category-based inventory sorting for FFXIV.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyDescription("Category-based sorting for player and retainer inventories in FFXIV.")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: TargetFramework(".NETCoreApp,Version=v10.0", FrameworkDisplayName = ".NET 10.0")]
