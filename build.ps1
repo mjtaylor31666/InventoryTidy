@@ -2,7 +2,16 @@ param([string]$DalamudPath = "$env:APPDATA\XIVLauncher\addon\Hooks\dev", [string
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $dist = Join-Path $root 'dist'
+$manifest = Get-Content (Join-Path $root 'InventoryTidy.json') -Raw | ConvertFrom-Json -AsHashtable
+$version = [string]$manifest.AssemblyVersion
+if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "Invalid plugin version: $version" }
+$packages = Join-Path $root 'packages'
+$packageName = "InventoryTidy-$version.zip"
+$package = Join-Path $packages $packageName
+# Do not overwrite an existing versioned artifact: each released URL must keep its original bytes.
+if (Test-Path -LiteralPath $package) { throw "Versioned package already exists. Increment the assembly and manifest version before packaging a new release." }
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
+New-Item -ItemType Directory -Path $packages -Force | Out-Null
 if (!(Test-Path (Join-Path $DalamudPath 'Dalamud.dll'))) { throw "Invalid DalamudPath: $DalamudPath" }
 if ($UseSdk) {
     dotnet build (Join-Path $root 'InventoryTidy.csproj') -c Release -o $dist "-p:DalamudLibPath=$DalamudPath"
@@ -44,18 +53,26 @@ if ($UseSdk) {
     if ($LASTEXITCODE) { throw 'Sorting tests failed.' }
 }
 Copy-Item (Join-Path $root 'InventoryTidy.json') (Join-Path $dist 'InventoryTidy.json') -Force
+if ([System.Reflection.AssemblyName]::GetAssemblyName((Join-Path $dist 'InventoryTidy.dll')).Version.ToString() -ne $version) { throw 'DLL and manifest versions do not match.' }
 if (!$UseSdk) {
-    '{"runtimeTarget":{"name":".NETCoreApp,Version=v10.0","signature":""},"compilationOptions":{},"targets":{".NETCoreApp,Version=v10.0":{"InventoryTidy/1.2.0.0":{"runtime":{"InventoryTidy.dll":{}}}}},"libraries":{"InventoryTidy/1.2.0.0":{"type":"project","serviceable":false,"sha512":""}}}' | Set-Content -Encoding utf8 (Join-Path $dist 'InventoryTidy.deps.json')
+    ('{"runtimeTarget":{"name":".NETCoreApp,Version=v10.0","signature":""},"compilationOptions":{},"targets":{".NETCoreApp,Version=v10.0":{"InventoryTidy/VERSION":{"runtime":{"InventoryTidy.dll":{}}}}},"libraries":{"InventoryTidy/VERSION":{"type":"project","serviceable":false,"sha512":""}}}').Replace('VERSION',$version) | Set-Content -Encoding utf8 (Join-Path $dist 'InventoryTidy.deps.json')
 }
-$manifest = Get-Content (Join-Path $root 'InventoryTidy.json') -Raw | ConvertFrom-Json -AsHashtable
-$raw = 'https://raw.githubusercontent.com/mjtaylor31666/InventoryTidy/main/latest.zip'
+$raw = "https://raw.githubusercontent.com/mjtaylor31666/InventoryTidy/main/packages/$packageName"
 $manifest.DownloadLinkInstall = $raw
 $manifest.DownloadLinkUpdate = $raw
 $manifest.DownloadLinkTesting = $raw
 $manifest.DownloadCount = 0
 $manifest.LastUpdate = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+Compress-Archive -LiteralPath (Join-Path $dist 'InventoryTidy.dll'),(Join-Path $dist 'InventoryTidy.json'),(Join-Path $dist 'InventoryTidy.deps.json') -DestinationPath $package
+$archive = [IO.Compression.ZipFile]::OpenRead($package)
+try {
+    $entry = $archive.GetEntry('InventoryTidy.json')
+    if (!$entry) { throw 'Missing packaged manifest.' }
+    $reader = [IO.StreamReader]::new($entry.Open())
+    try { $packedManifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+    if ($packedManifest.AssemblyVersion -ne $version -or !$archive.GetEntry('InventoryTidy.dll')) { throw 'Invalid package version or missing DLL.' }
+} finally { $archive.Dispose() }
 ConvertTo-Json -InputObject @($manifest) -Depth 6 | Set-Content -Encoding utf8 (Join-Path $root 'pluginmaster.json')
-Compress-Archive -LiteralPath (Join-Path $dist 'InventoryTidy.dll'),(Join-Path $dist 'InventoryTidy.json'),(Join-Path $dist 'InventoryTidy.deps.json') -DestinationPath (Join-Path $root 'latest.zip') -Force
-Write-Host 'Created latest.zip and pluginmaster.json.'
+Write-Host "Created packages/$packageName and pluginmaster.json. The legacy latest.zip is intentionally unchanged."
 
 

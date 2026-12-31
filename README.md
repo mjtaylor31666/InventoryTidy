@@ -39,8 +39,10 @@ Alternatively, PowerShell 7 with a bundled Roslyn compiler and an installed XIVL
 .\build.ps1 -DalamudPath "$env:APPDATA\XIVLauncher\addon\Hooks\dev"
 ```
 
-Both builds generate `latest.zip` and `pluginmaster.json`. The ZIP contains only the plugin assembly, manifest, and dependency manifest (not any Dalamud or game binaries). To install a local development build, extract the ZIP and add the absolute `InventoryTidy.dll` path to Dalamud's Dev Plugin Locations, then enable the dev plugin.
+Both builds generate `packages/InventoryTidy-<AssemblyVersion>.zip` and `pluginmaster.json`. The ZIP contains only the plugin assembly, manifest, and dependency manifest (not any Dalamud or game binaries). Publish the version-specific package and updated repository manifest together. Never overwrite a published package or the legacy `latest.zip`: cached manifests may still refer to those exact bytes. The build verifies the DLL version, internal manifest and repository manifest match. To install a local development build, extract the ZIP and add the absolute `InventoryTidy.dll` path to Dalamud's Dev Plugin Locations, then enable the dev plugin.
+
+If you encounter a plugin installer version mismatch immediately after an update, restart the game and refresh the custom repository. GitHub's raw CDN may briefly cache the previous repository manifest. The version-specific package URLs introduced in 1.2.1.0 prevent this from happening on subsequent releases.
 
 ## Verification
 
-Version 1.2.0.0 compiled against Dalamud 15.0.5.0. The offline test harness covers 32 player/retainer option combinations, 16 armoury combinations, six target-identity cases, and two exact class/job and item-level gear ordering cases. Existing player and retainer preferences persist. New armoury preferences start with defaults. Live in-game behavior must still be confirmed; the plugin reports submission, not guaranteed server-side completion.
+Version 1.2.1.0 compiled against Dalamud 15.0.5.0. The offline test harness covers 32 player/retainer option combinations, 16 armoury combinations, six target-identity cases, and two exact class/job and item-level gear ordering cases. Existing player and retainer preferences persist. New armoury preferences start with defaults. Live in-game behavior must still be confirmed; the plugin reports submission, not guaranteed server-side completion.
