@@ -1,6 +1,6 @@
 # Inventory Tidy
 
-A lightweight FFXIV Dalamud plugin that arranges your player and retainer inventories by item type in one click, with separate tabs and sorting preferences.
+A lightweight FFXIV Dalamud plugin that arranges your player and retainer inventories and Armoury Chest in one click, with separate tabs and sorting preferences.
 
 ## Install
 
@@ -11,15 +11,17 @@ A lightweight FFXIV Dalamud plugin that arranges your player and retainer invent
 
 ## Use
 
-- `/tidyinv`: open the organizer and choose **Player Inventory** or **Retainer Inventory**.
+- `/tidyinv`: open the organizer and choose **Player Inventory**, **Retainer Inventory**, or **Armoury Chest**.
 - `/tidyinv sort` or `/tidyinv player sort`: sort the four player inventory pages with the saved player options.
 - `/tidyinv retainer`: open the organizer directly on the Retainer Inventory tab.
 - `/tidyinv retainer sort`: sort the currently open retainer using the saved retainer options.
+- `/tidyinv armoury`: open the Armoury Chest tab. `/tidyinv armoury sort` sorts all 12 equipment sections using the saved armoury options. The `armory` spelling also works.
+- The Armoury Chest defaults to native category first and highest item level first within category; uncheck **Category first** to prioritize item level across categories. It also includes a searchable gear list grouped by the item's actual eligible class/job category and ordered by item level. Shared armor appears in its shared job group, not duplicated under every job.
 - At a summoning bell, choose a retainer and select **Entrust or withdraw items**. With the inventory screen open, click **Sort retainer now**. Repeat for each retainer you want to organize. The tab displays the active retainer's name and occupied/free slot counts.
 - The default grouping is game item category, then item ID, HQ before NQ, and larger existing stacks first for identical items. Reverse categories or prioritize higher item levels using the saved options.
 - The status panel shows occupied and empty slots while the inventory is available. A three-second cooldown prevents repeated sort requests.
 
-Inventory Tidy sends the game's built-in `/itemsort` commands for the selected storage only: either the four main bags or the active retainer's seven inventory pages. It deliberately excludes the per-tab rule so grouping can span the chosen inventory. The game controls exact category order and the final inventory arrangement. It does not merge or split stacks, discard items, sell them, transfer them between storages, or touch your armoury chest, saddlebag, retainer equipment, market listings, crystals or gil. Sort requests are blocked when the character is logged out, fighting, crafting, gathering, in a cutscene or trading. The retainer tab permits the summoning-bell interaction only when the actual inventory screen is visible, the active retainer ID matches the active native sorter, and all seven pages are loaded. If the retainer changes before dispatch, the request is cancelled.
+Inventory Tidy sends the game's built-in `/itemsort` commands for the selected storage only: the four main bags, the active retainer's seven inventory pages, or the Armoury Chest. It deliberately excludes the per-tab rule so grouping can span the chosen inventory. The Armoury Chest native scope covers main/off-hand, head, body, hands, legs, feet, earrings, necklace, bracelets, rings and soul crystals. The native sorter supports category and item level, but does not expose a separate class/job eligibility sort key; exact class/job grouping of shared equipment is available in the plugin's read-only gear view, not guaranteed in the in-game chest. The game controls exact category order and the final inventory arrangement. The plugin does not merge or split stacks, discard items, sell them, transfer them between storages, or touch equipped gear, saddlebag, retainer equipment, market listings, crystals or gil. Sort requests are blocked when the character is logged out, fighting, crafting, gathering, in a cutscene or trading. The retainer tab permits the summoning-bell interaction only when the actual inventory screen is visible, the active retainer ID matches the active native sorter, and all seven pages are loaded. If the retainer changes before dispatch, the request is cancelled.
 
 This uses the documented [FFXIV item sorting command](https://na.finalfantasyxiv.com/lodestone/playguide/db/text_command/a3840353abb/). Third-party plugins are not officially supported by Square Enix; use at your discretion.
 
@@ -41,4 +43,4 @@ Both builds generate `latest.zip` and `pluginmaster.json`. The ZIP contains only
 
 ## Verification
 
-Version 1.1.0.0 compiled against Dalamud 15.0.5.0. The offline test harness covers all 32 target/option combinations and five retainer identity cases. It verifies the category highest priority, isolated target commands, exactly one clear and execute, and refusal of missing or changed retainer IDs. The existing player's saved preferences persist; retainer preferences start with defaults. Live in-game behavior must still be confirmed; the plugin reports submission, not guaranteed server-side completion.
+Version 1.2.0.0 compiled against Dalamud 15.0.5.0. The offline test harness covers 32 player/retainer option combinations, 16 armoury combinations, six target-identity cases, and two exact class/job and item-level gear ordering cases. Existing player and retainer preferences persist. New armoury preferences start with defaults. Live in-game behavior must still be confirmed; the plugin reports submission, not guaranteed server-side completion.
