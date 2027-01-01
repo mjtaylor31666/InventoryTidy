@@ -25,7 +25,7 @@ public sealed class Configuration : IPluginConfiguration
     public ArmouryOptions ArmouryOptions { get; set; } = new();
 }
 
-public sealed class Plugin : IDalamudPlugin
+public sealed partial class Plugin : IDalamudPlugin
 {
     private sealed record Snapshot(string Label, ulong RetainerId, int Used, int Capacity, string? Blocker, IReadOnlyList<ArmouryGear>? Gear = null)
     {
@@ -35,6 +35,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ICommandManager commands;
     private readonly IFramework framework;
     private readonly IClientState client;
+    private readonly IPlayerState playerState;
     private readonly ICondition conditions;
     private readonly IGameGui gameGui;
     private readonly IDataManager data;
@@ -58,10 +59,10 @@ public sealed class Plugin : IDalamudPlugin
     private static readonly string[] ArmouryLabels = { "Main hand", "Off hand", "Head", "Body", "Hands", "Legs", "Feet", "Earrings", "Necklace", "Bracelets", "Rings", "Soul crystal" };
 
     public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IFramework framework,
-        IClientState client, ICondition conditions, IGameGui gameGui, IDataManager data, IChatGui chat, IPluginLog log)
+        IClientState client, IPlayerState playerState, ICondition conditions, IGameGui gameGui, IDataManager data, IChatGui chat, IPluginLog log)
     {
         this.pi = pi; this.commands = commands; this.framework = framework;
-        this.client = client; this.conditions = conditions; this.gameGui = gameGui; this.data = data; this.chat = chat; this.log = log;
+        this.client = client; this.playerState = playerState; this.conditions = conditions; this.gameGui = gameGui; this.data = data; this.chat = chat; this.log = log;
         config = pi.GetPluginConfig() as Configuration ?? new Configuration();
         config.Options ??= new SortOptions();
         config.RetainerOptions ??= new SortOptions();
@@ -106,7 +107,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private void QueueSort(SortTarget target)
     {
-        if (disposed || pending != null) return;
+        if (disposed || pending != null || CleanupBusy) return;
         var state = State(target);
         if (DateTime.UtcNow < nextSort) { SetStatus(target, "Wait a moment before sorting again.", true); return; }
         if (target == SortTarget.Retainer && (state.Blocker != null || state.RetainerId == 0))
@@ -237,6 +238,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (disposed) return;
         var now = DateTime.UtcNow;
+        if (UpdateArmouryCleanup(now)) return;
         var request = Interlocked.Exchange(ref pending, null);
         // Refresh even while the plugin window is closed, so the retainer slash command works.
         // Native reads are throttled; requests always re-read their target immediately before sorting.
@@ -329,7 +331,7 @@ public sealed class Plugin : IDalamudPlugin
             pi.SavePluginConfig(config);
         }
         ImGui.TextWrapped("Uses FFXIV's category and item-level sort rules. Exact job grouping for shared armor is displayed below; the native sorter has no separate job rule.");
-        ImGui.BeginDisabled(state.Blocker != null || pending != null || DateTime.UtcNow < nextSort || state.Used == 0);
+        ImGui.BeginDisabled(state.Blocker != null || pending != null || CleanupBusy || DateTime.UtcNow < nextSort || state.Used == 0);
         if (ImGui.Button("Sort entire Armoury Chest", new Vector2(270, 34))) QueueSort(SortTarget.Armoury);
         ImGui.EndDisabled();
         if (state.Blocker != null) ImGui.TextWrapped(state.Blocker);
@@ -337,6 +339,7 @@ public sealed class Plugin : IDalamudPlugin
         ImGui.TextWrapped(armouryStatus);
         ImGui.Checkbox("Show native commands", ref armouryShowCommands);
         if (armouryShowCommands) foreach (var command in BuildPlan(SortTarget.Armoury)) ImGui.TextUnformatted(command);
+        DrawArmouryCleanup();
         ImGui.Separator();
         ImGui.TextUnformatted("Gear by eligible class/job and item level");
         ImGui.InputText("Filter gear or job", ref gearFilter, 128);
@@ -389,7 +392,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         ImGui.TextWrapped("Similar item types are grouped together. Existing stacks stay intact; no items are sold, discarded, or transferred.");
         ImGui.Separator();
-        bool disabled = state.Blocker != null || pending != null || DateTime.UtcNow < nextSort || state.Used == 0;
+        bool disabled = state.Blocker != null || pending != null || CleanupBusy || DateTime.UtcNow < nextSort || state.Used == 0;
         ImGui.BeginDisabled(disabled);
         if (ImGui.Button(isRetainer ? "Sort retainer now" : "Sort inventory now", new Vector2(220, 34))) QueueSort(target);
         ImGui.EndDisabled();
