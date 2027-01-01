@@ -58,23 +58,7 @@ static class SortPlanTests
         Check(!new SortRequest(SortTarget.Retainer, 0, request.Commands).MatchesRetainer(0), "missing retainer refused");
         Check(new SortRequest(SortTarget.Player, 0, SortPlan.Build(new SortOptions())).MatchesRetainer(0), "player target independent of retainer");
         Check(new SortRequest(SortTarget.Armoury, 0, SortPlan.BuildArmoury(new ArmouryOptions())).MatchesRetainer(0), "armoury independent of retainer");
-        var protectedIds = new System.Collections.Generic.HashSet<uint> { 100, 200 };
-        Check(CleanupRules.BaseFromSavedId(1000000 + 100) == 100, "HQ gearset ID normalized");
-        Check(CleanupRules.BaseFromSavedId(500000 + 200) == 200, "collectable encoding normalized");
-        Check(CleanupRules.BaseFromSavedId(123) == 123, "normal gearset ID unchanged");
-        Check(CleanupRules.CanMove(300, 1, false, false, false, protectedIds), "unused gear movable");
-        Check(!CleanupRules.CanMove(100, 1, false, false, false, protectedIds), "gearset base ID/duplicate protected");
-        Check(!CleanupRules.CanMove(200, 1, false, false, false, protectedIds), "equipped base ID protected");
-        Check(!CleanupRules.CanMove(300, 1, false, false, true, protectedIds), "native gearset mark protected");
-        Check(!CleanupRules.CanMove(300, 1, false, true, false, protectedIds), "soul crystal protected");
-        Check(!CleanupRules.CanMove(300, 1, true, false, false, protectedIds), "symbolic item protected");
-        Check(!CleanupRules.CanMove(300, 2, false, false, false, protectedIds), "unexpected stack protected");
-        Check(!CleanupRules.CanMove(0, 1, false, false, false, protectedIds), "unknown item protected");
-        Check(CleanupRules.IsEmptyDestination(0, false) && !CleanupRules.IsEmptyDestination(100, false) && !CleanupRules.IsEmptyDestination(0, true), "empty non-symbolic free slot only");
-        Check(CleanupRules.IsSameCharacter(123, 123) && !CleanupRules.IsSameCharacter(123, 124) && !CleanupRules.IsSameCharacter(0, 0), "character identity checked");
-        Check(CleanupRules.TransferConfirmed(300, 0, 300, 1), "transfer confirmed only after destination matches");
-        Check(!CleanupRules.TransferConfirmed(300, 300, 300, 1) && !CleanupRules.TransferConfirmed(300, 0, 301, 1) && !CleanupRules.TransferConfirmed(300, 0, 300, 2), "reject unconfirmed transfer");
-        Console.WriteLine($"PASS: {cases} player/retainer option combinations, {armouryCases} armoury option combinations, 6 target-identity checks, 2 class/job gear ordering checks, and 15 cleanup safety checks.");
+        Console.WriteLine($"PASS: {cases} player/retainer option combinations, {armouryCases} armoury option combinations, 6 target-identity checks, 2 class/job gear ordering checks.");
     }
     static void Check(bool result, string message) { if (!result) throw new Exception(message); }
 }

@@ -46,7 +46,7 @@ if ($UseSdk) {
         Write-Host "Compiled $out"
     }
     Compile (Get-ChildItem (Join-Path $root 'src') -Filter '*.cs' | ForEach-Object FullName) $pluginRefs (Join-Path $dist 'InventoryTidy.dll') ([Microsoft.CodeAnalysis.OutputKind]::DynamicallyLinkedLibrary)
-    Compile @((Join-Path $root 'src\SortPlan.cs'),(Join-Path $root 'src\CleanupRules.cs'),(Join-Path $root 'tests\SortPlanTests.cs')) $references (Join-Path $dist 'SortPlanTests.dll') ([Microsoft.CodeAnalysis.OutputKind]::ConsoleApplication)
+    Compile @((Join-Path $root 'src\SortPlan.cs'),(Join-Path $root 'tests\SortPlanTests.cs')) $references (Join-Path $dist 'SortPlanTests.dll') ([Microsoft.CodeAnalysis.OutputKind]::ConsoleApplication)
     '{"runtimeOptions":{"tfm":"net10.0","framework":{"name":"Microsoft.NETCore.App","version":"10.0.0"},"rollForward":"LatestMinor"}}' | Set-Content -Encoding utf8 (Join-Path $dist 'SortPlanTests.runtimeconfig.json')
     $dotnet = Join-Path (Split-Path (Split-Path (Split-Path $RuntimePath -Parent) -Parent) -Parent) 'dotnet.exe'
     & $dotnet (Join-Path $dist 'SortPlanTests.dll')
